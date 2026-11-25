@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NearMic</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='4' fill='%230b7a6f'/%3E%3Cpath d='M8.5 23.5a10.6 10.6 0 0 1 0-15M23.5 8.5a10.6 10.6 0 0 1 0 15' fill='none' stroke='%230b7a6f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="AI voice recorders can capture and transcribe every word of a meeting. NearMic alerts you when one is nearby, so you decide what to say.">
+<link rel="canonical" href="https://nearmic.app/">
+<meta property="og:title" content="NearMic: AI Recorder Alert">
+<meta property="og:description" content="Know when an AI recorder is in the room, before the conversation starts.">
+<meta property="og:url" content="https://nearmic.app/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one 1120px column; the hero pairs the promise with a phone showing the alert in context, then the page moves from "why" to "how little effort" to price. */
+:root {
+  --bg: #f2f5f4;
+  --surface: #ffffff;
+  --ink: #13211f;
+  --muted: #55665f;
+  --line: #d5dfdb;
+  --accent: #0b7a6f;
+  --accent-ink: #ffffff;
+  --alert: #d2521c;
+  --tint: #e3eeeb;
+  --phone: #13211f;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1514; --surface: #142120; --ink: #e2ece9; --muted: #98aaa4; --line: #263734;
+    --accent: #45c4b4; --accent-ink: #062320; --alert: #ff7a45; --tint: #16302c; --phone: #050a09;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1514; --surface: #142120; --ink: #e2ece9; --muted: #98aaa4; --line: #263734;
+  --accent: #45c4b4; --accent-ink: #062320; --alert: #ff7a45; --tint: #16302c; --phone: #050a09;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 720px) {
+  .wrap { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); }
+}
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.75rem); }
+h3 { font-size: 1.25rem; font-weight: 500; letter-spacing: 0; line-height: 1.25; }
+p { margin: 0; }
+.eyebrow { font: 600 0.8rem/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.lede { color: var(--muted); max-width: 60ch; font-size: 1.15rem; }
+section { padding-block: clamp(56px, 9vw, 104px); }
+section + section { border-top: 1px solid var(--line); }
+.section-head { display: grid; gap: 14px; margin-bottom: 44px; max-width: 740px; }
+
+/* Header */
+.top { padding-block: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 1.3rem/1 var(--display); }
+.brand svg { width: 28px; height: 28px; }
+.nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: 0.95rem; }
+.nav a { color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--ink); }
+
+/* Hero */
+.hero { display: grid; gap: 56px; align-items: center; padding-block: clamp(32px, 6vw, 72px) clamp(56px, 8vw, 96px); }
+@media (min-width: 900px) { .hero { grid-template-columns: 1.15fr 0.85fr; } }
+.hero-copy { display: grid; gap: 26px; min-width: 0; }
+.hero h1 { font-size: clamp(2.5rem, 6vw, 4.4rem); }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.btn { display: inline-flex; align-items: center; padding: 14px 22px; border-radius: 999px; font: 600 1rem/1 var(--body); text-decoration: none; background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.fine { font-size: 0.92rem; color: var(--muted); }
+
+/* Phone with notifications */
+.phone {
+  justify-self: center; width: 100%; max-width: 330px;
+  background: var(--phone); border-radius: 44px; padding: 14px;
+  box-shadow: 0 30px 60px -30px rgba(10, 30, 28, 0.45);
+}
+.screen {
+  border-radius: 32px; padding: 26px 14px 40px; display: grid; gap: 10px; align-content: start;
+  background: linear-gradient(160deg, #1f4a45 0%, #13302d 55%, #0d1f1d 100%);
+  color: #ffffff; min-height: 520px;
+}
+.clock { text-align: center; display: grid; gap: 2px; margin-bottom: 18px; }
+.clock b { font: 500 3.6rem/1 var(--display); letter-spacing: -0.02em; }
+.clock span { font-size: 0.85rem; opacity: 0.8; }
+.note { background: rgba(255, 255, 255, 0.14); border-radius: 18px; padding: 12px 14px; display: grid; gap: 3px; font-size: 0.86rem; line-height: 1.35; backdrop-filter: blur(6px); }
+.note.hot { background: rgba(255, 255, 255, 0.94); color: #13211f; animation: drop 0.7s 0.4s cubic-bezier(.2,.8,.2,1) both; }
+.note .app { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; opacity: 0.75; }
+.note .app i { width: 14px; height: 14px; border-radius: 4px; background: #ffffff; display: inline-block; opacity: 0.8; }
+.note.hot .app i { background: #0b7a6f; opacity: 1; }
+.note .app time { margin-left: auto; }
+.note strong { font-weight: 600; font-size: 0.92rem; }
+.note.hot .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d2521c; margin-right: 6px; vertical-align: 1px; }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .note.hot { animation: none; } }
+
+/* Problem */
+.facts { display: grid; gap: 32px; }
+@media (min-width: 860px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+.fact { display: grid; gap: 12px; align-content: start; min-width: 0; padding-top: 20px; border-top: 2px solid var(--ink); }
+.fact p { color: var(--muted); }
+
+/* Moments */
+.moments { display: grid; gap: 16px; }
+@media (min-width: 640px) { .moments { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 980px) { .moments { grid-template-columns: repeat(3, 1fr); } }
+.moment { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.moment p { color: var(--muted); font-size: 0.98rem; }
+.moment .quote { color: var(--ink); font-style: italic; }
+
+/* Benefits */
+.split { display: grid; gap: 48px; align-items: start; }
+@media (min-width: 900px) { .split { grid-template-columns: 0.85fr 1.15fr; } }
+.benefits { display: grid; gap: 28px; list-style: none; padding: 0; margin: 0; }
+.benefits li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; }
+.benefits li > div { display: grid; gap: 6px; min-width: 0; }
+.benefits .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--tint); color: var(--accent); display: grid; place-items: center; }
+.benefits .ico svg { width: 22px; height: 22px; }
+.benefits p { color: var(--muted); }
+
+/* Steps */
+.steps { display: grid; gap: 20px; counter-reset: step; list-style: none; padding: 0; margin: 0; }
+@media (min-width: 820px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.steps li { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.steps li::before {
+  counter-increment: step; content: counter(step);
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 1.1rem/1 var(--display); background: var(--accent); color: var(--accent-ink);
+}
+.steps p { color: var(--muted); }
+
+/* Privacy band */
+.band { background: var(--tint); border-radius: 18px; padding: clamp(28px, 5vw, 48px); display: grid; gap: 28px; }
+@media (min-width: 900px) { .band { grid-template-columns: 0.9fr 1.1fr; align-items: center; } }
+.band > div { display: grid; gap: 14px; min-width: 0; }
+.promises { display: grid; gap: 14px; list-style: none; padding: 0; margin: 0; }
+.promises li { display: flex; gap: 12px; align-items: flex-start; }
+.promises svg { flex: none; width: 20px; height: 20px; color: var(--accent); margin-top: 4px; }
+
+/* Plans */
+.plans { display: grid; gap: 20px; }
+@media (min-width: 760px) { .plans { grid-template-columns: 1fr 1fr; } }
+.plan { border: 1px solid var(--line); border-radius: 14px; padding: 30px; display: grid; gap: 18px; align-content: start; background: var(--bg); }
+.plan.pro { background: var(--surface); border: 2px solid var(--accent); }
+.plan-head { display: grid; gap: 6px; }
+.plan-head p { color: var(--muted); }
+.plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.plan li { display: flex; gap: 10px; }
+.plan li svg { flex: none; width: 18px; height: 18px; margin-top: 5px; color: var(--accent); }
+.badge { justify-self: start; font: 600 0.72rem/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
+
+/* FAQ */
+.faq-groups { display: grid; gap: 40px; max-width: 840px; }
+.faq-group { display: grid; gap: 4px; }
+.faq-group h3 { font-size: 1rem; font-family: var(--body); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding-block: 18px; font: 500 1.08rem/1.4 var(--body); display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 400 1.4rem/1 var(--body); color: var(--accent); }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details > div { padding-bottom: 22px; color: var(--muted); max-width: 70ch; display: grid; gap: 10px; }
+
+/* Closing */
+.closing { display: grid; gap: 22px; justify-items: start; max-width: 760px; }
+.closing h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); }
+
+footer { border-top: 1px solid var(--line); padding-block: 40px; font-size: 0.9rem; color: var(--muted); }
+footer .wrap { display: grid; gap: 14px; }
+footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="wrap top">
+  <a class="brand" href="#">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="4" fill="var(--accent)"/>
+      <path d="M8.5 23.5a10.6 10.6 0 0 1 0-15M23.5 8.5a10.6 10.6 0 0 1 0 15" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M4 28a17 17 0 0 1 0-24M28 4a17 17 0 0 1 0 24" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" opacity="0.45"/>
+    </svg>
+    NearMic
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#why">Why NearMic</a>
+    <a href="#moments">When it matters</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">For people whose conversations matter</p>
+        <h1>Know when an AI recorder is in the room, <em>before you start talking.</em></h1>
+        <p class="lede">Pocket AI recorders turn every meeting into a searchable transcript, often without anyone noticing. NearMic sends a quiet alert to your phone when one is nearby, so you decide what gets said.</p>
+        <div class="cta-row">
+          <span class="btn" role="note">Coming soon to Google Play</span>
+          <a class="btn btn-ghost" href="#why">Why it matters</a>
+        </div>
+        <p class="fine">For Android phones. Free to try, no account needed.</p>
+      </div>
+
+      <div class="phone" role="img" aria-label="Phone lock screen at 9:58. A calendar reminder says the supplier contract pricing meeting starts at 10:00. Below it, a NearMic alert says an AI recorder, a Plaud NotePin S, is very close.">
+        <div class="screen">
+          <div class="clock"><b>9:58</b><span>Tuesday, 3 March</span></div>
+          <div class="note">
+            <span class="app"><i></i>Calendar<time>now</time></span>
+            <strong>Supplier contract: final pricing</strong>
+            <span>10:00 – 11:00 · Meeting room 4</span>
+          </div>
+          <div class="note hot">
+            <span class="app"><i></i>NearMic<time>now</time></span>
+            <strong><span class="dot"></span>AI recorder nearby</strong>
+            <span>Plaud NotePin S · very close</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="why">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Why now</p>
+        <h2>Meetings used to be forgotten. Now they're transcribed.</h2>
+        <p class="lede">A new kind of gadget is spreading fast among sales teams, consultants and executives: small AI recorders that capture a conversation, turn it into text and summarize it in minutes.</p>
+      </div>
+      <div class="facts">
+        <div class="fact">
+          <h3>They're easy to miss</h3>
+          <p>Some are the size of a credit card and stick to the back of a phone. Others are worn as a pin or pendant. In a meeting, they look like nothing at all.</p>
+        </div>
+        <div class="fact">
+          <h3>Every word becomes searchable</h3>
+          <p>A recording is no longer an audio file nobody listens to. It's a transcript with speakers, quotes and action items, ready to forward, search and keep.</p>
+        </div>
+        <div class="fact">
+          <h3>Nobody has to tell you</h3>
+          <p>Many people use them out of habit and don't think to mention it. Others prefer you didn't know. Either way, you're the last to find out.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="moments">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">When it matters</p>
+        <h2>The conversations you'd rather keep off the record.</h2>
+      </div>
+      <div class="moments">
+        <div class="moment">
+          <h3>Negotiations</h3>
+          <p>Your walk-away price, your concessions, the aside to a colleague. A transcript of all of it is leverage for the other side.</p>
+        </div>
+        <div class="moment">
+          <h3>Strategy and board meetings</h3>
+          <p>Plans, numbers and names that aren't public yet. One recorder in the room can put them in someone's cloud account.</p>
+        </div>
+        <div class="moment">
+          <h3>HR and one-to-one talks</h3>
+          <p>Performance reviews, terminations and complaints call for care. Knowing a recorder is present changes how you handle them.</p>
+        </div>
+        <div class="moment">
+          <h3>Client lunches and dinners</h3>
+          <p>Informal settings invite candid words. That's when an off-hand remark is most likely to end up in a summary email.</p>
+        </div>
+        <div class="moment">
+          <h3>Investor and deal talks</h3>
+          <p>Due diligence, valuations and terms are exactly what you don't want quoted back to you out of context.</p>
+        </div>
+        <div class="moment">
+          <h3>Conferences and trade fairs</h3>
+          <p>Busy booths and hallway chats with people you've just met. You don't know their habits, but your phone can notice their device.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benefits">
+    <div class="wrap split">
+      <div class="section-head" style="margin-bottom:0">
+        <p class="eyebrow">What you get</p>
+        <h2>A heads-up, not a headache.</h2>
+        <p class="lede">NearMic doesn't block, jam or accuse anyone. It gives you a moment to decide, and the decision stays yours.</p>
+      </div>
+      <ul class="benefits">
+        <li>
+          <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <div>
+            <h3>An alert before it matters</h3>
+            <p>Your phone tells you as soon as a known AI recorder comes within range, even with NearMic closed and your phone in your pocket.</p>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18c2-3 4-4 7-4s5 1 7 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          <div>
+            <h3>Room to set ground rules</h3>
+            <p>Ask whether the meeting is being recorded, agree what stays off the record, or simply choose your words with care.</p>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <div>
+            <h3>A log you can look back on</h3>
+            <p>See when a recorder showed up and how long it stayed, so you can connect it to the meeting later.</p>
+          </div>
+        </li>
+        <li>
+          <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <div>
+            <h3>Silent when you want it</h3>
+            <p>Set quiet hours for evenings and weekends. If you use a recorder yourself, mark it as yours and NearMic ignores it.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Getting started</p>
+        <h2>Two minutes to set up. Then forget about it.</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Install NearMic</h3>
+          <p>Download it from Google Play. No sign-up, no account, no settings to learn.</p>
+        </li>
+        <li>
+          <h3>Turn on alerts</h3>
+          <p>Allow nearby devices and notifications, then flip one switch. NearMic runs quietly in the background.</p>
+        </li>
+        <li>
+          <h3>Walk into your next meeting</h3>
+          <p>If a recorder is nearby, you'll know. If not, you'll never hear from NearMic.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <div class="band">
+        <div>
+          <p class="eyebrow">Discreet by design</p>
+          <h2>Nobody can tell you're using it.</h2>
+          <p class="lede">NearMic only listens. It never connects to the recorder, so neither the device nor its owner can notice.</p>
+        </div>
+        <ul class="promises">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>No account and no personal data. What NearMic notices stays on your phone.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>No location tracking, no ads, no analytics.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Light on battery. It runs on your phone's built-in low-power Bluetooth.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Payments go through Google Play. Cancel any time.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Pricing</p>
+        <h2>Check a room for free. Stay covered with Pro.</h2>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <div class="plan-head">
+            <h3>Free</h3>
+            <p>Open the app before a meeting to check the room.</p>
+          </div>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>See recorders nearby while the app is open</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Last 24 hours of history</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Mark one recorder as your own</li>
+          </ul>
+        </div>
+        <div class="plan pro">
+          <span class="badge">7-day free trial</span>
+          <div class="plan-head">
+            <h3>Pro</h3>
+            <p>Alerts all day without opening the app. Monthly or yearly.</p>
+          </div>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Automatic alerts in the background</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>New recorder models added automatically</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Full history of every encounter</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Mark as many own devices as you like</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2>Good questions.</h2>
+      </div>
+      <div class="faq-groups">
+        <div class="faq-group faq">
+          <h3>Using NearMic</h3>
+          <details>
+            <summary>Does an alert mean I'm being recorded?</summary>
+            <div><p>Not necessarily. NearMic tells you an AI recorder is nearby. It can't tell whether the recorder is running at that moment. Treat the alert as a reason to ask, not as proof.</p></div>
+          </details>
+          <details>
+            <summary>Will it catch every recorder?</summary>
+            <div><p>No tool can promise that. NearMic recognizes the recorders on its list. A recorder that is connected to its owner's phone at that moment often stays hidden, and phones or laptops recording with an app are out of scope.</p></div>
+          </details>
+          <details>
+            <summary>Which recorders does it recognize?</summary>
+            <div><p>Plaud recorders today, including the Plaud Note Pro and Plaud NotePin S. More AI recorders and wearables are being added as we test them. Pro users get new models automatically.</p></div>
+          </details>
+          <details>
+            <summary>I use a recorder myself. Will NearMic keep alerting me?</summary>
+            <div><p>No. Tap the star next to it once and NearMic treats it as yours.</p></div>
+          </details>
+          <details>
+            <summary>Is there an iPhone version?</summary>
+            <div><p>Not yet. NearMic starts on Android, where apps can watch for nearby devices reliably in the background.</p></div>
+          </details>
+          <details>
+            <summary>Is it legal to use?</summary>
+            <div><p>NearMic only notices signals that recorders broadcast openly to anyone nearby. It doesn't block, disturb or connect to any device.</p></div>
+          </details>
+        </div>
+
+        <div class="faq-group faq">
+          <h3>How it works</h3>
+          <details>
+            <summary>How does NearMic notice a recorder?</summary>
+            <div>
+              <p>AI recorders use Bluetooth to stay in touch with their owner's phone. While they wait for it, they regularly broadcast a short signal that says what kind of device they are. Your phone can hear that signal from across a room.</p>
+              <p>NearMic compares what your phone hears with a list of known recorder signals and alerts you on a match. It never pairs with the device and can't access its recordings.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How does it know how close the recorder is?</summary>
+            <div><p>From the strength of the signal. NearMic shows it as very close, near or far. Walls, bags and people weaken the signal, so "very close" means "probably in this room", not an exact distance.</p></div>
+          </details>
+          <details>
+            <summary>Does it drain my battery?</summary>
+            <div><p>Very little. The matching runs inside your phone's Bluetooth chip, which wakes NearMic only when something relevant shows up. If your phone maker restricts background apps and alerts stop, exclude NearMic from battery optimization.</p></div>
+          </details>
+          <details>
+            <summary>What does NearMic download from the internet?</summary>
+            <div><p>Only the list of recorder signals, once a day, digitally signed so it can't be tampered with. Nothing about you or the devices around you is uploaded.</p></div>
+          </details>
+          <details>
+            <summary>Which permissions does it need?</summary>
+            <div><p>Nearby devices (to hear Bluetooth signals; declared as not used for location), notifications (for the alerts), start at boot (to keep alerts on after a restart) and internet (for the signal list).</p></div>
+          </details>
+          <details>
+            <summary>Is NearMic made by Plaud?</summary>
+            <div><p>No. NearMic is an independent app and isn't affiliated with, endorsed by or sponsored by Plaud or any other recorder maker.</p></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap closing">
+      <h2>Your next important meeting is already on the calendar.</h2>
+      <p class="lede">Get NearMic on your phone before it starts.</p>
+      <span class="btn" role="note">Coming soon to Google Play</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <span>© 2026 NearMic · nearmic.app</span>
+      <span><a href="#privacy">Privacy</a></span>
+    </div>
+    <p>Plaud, Plaud Note Pro and Plaud NotePin S are trademarks of their respective owners and are named only to describe which devices NearMic recognizes. Google Play is a trademark of Google LLC.</p>
+  </div>
+</footer>
