@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NearMic</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='4' fill='%230b7a6f'/%3E%3Cpath d='M8.5 23.5a10.6 10.6 0 0 1 0-15M23.5 8.5a10.6 10.6 0 0 1 0 15' fill='none' stroke='%230b7a6f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='4' fill='%23e0a12e'/%3E%3Cpath d='M8.5 23.5a10.6 10.6 0 0 1 0-15M23.5 8.5a10.6 10.6 0 0 1 0 15' fill='none' stroke='%23e0a12e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="AI voice recorders can capture and transcribe every word of a meeting. NearMic alerts you when one is nearby, so you decide what to say.">
 <link rel="canonical" href="https://nearmic.app/">
@@ -20,31 +20,33 @@
 </style>
 <style>
 /* Layout: one 1120px column; the hero pairs the promise with a phone showing the alert in context, then the page moves from "why" to "how little effort" to price. */
+/* Palette "Midnight and amber": dark first (night-blue ground, amber accent); a cool light variant for light-mode viewers. */
 :root {
-  --bg: #f2f5f4;
-  --surface: #ffffff;
-  --ink: #13211f;
-  --muted: #55665f;
-  --line: #d5dfdb;
-  --accent: #0b7a6f;
-  --accent-ink: #ffffff;
-  --alert: #d2521c;
-  --tint: #e3eeeb;
-  --phone: #13211f;
+  --bg: #0b1222;
+  --surface: #131c31;
+  --ink: #eef1f7;
+  --muted: #a3adc2;
+  --line: #24304a;
+  --accent: #f2b33d;
+  --accent-ink: #1a1300;
+  --alert: #ff6b4a;
+  --tint: #17223a;
+  --phone: #05080f;
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1514; --surface: #142120; --ink: #e2ece9; --muted: #98aaa4; --line: #263734;
-    --accent: #45c4b4; --accent-ink: #062320; --alert: #ff7a45; --tint: #16302c; --phone: #050a09;
-    color-scheme: dark;
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f5f9; --surface: #ffffff; --ink: #0b1222; --muted: #4f5a70; --line: #d9dee8;
+    --accent: #9a6300; --accent-ink: #ffffff; --alert: #d2452a; --tint: #e8ecf4; --phone: #0b1222;
+    color-scheme: light;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #0d1514; --surface: #142120; --ink: #e2ece9; --muted: #98aaa4; --line: #263734;
-  --accent: #45c4b4; --accent-ink: #062320; --alert: #ff7a45; --tint: #16302c; --phone: #050a09;
-  color-scheme: dark;
+:root[data-theme="light"] {
+  --bg: #f3f5f9; --surface: #ffffff; --ink: #0b1222; --muted: #4f5a70; --line: #d9dee8;
+  --accent: #9a6300; --accent-ink: #ffffff; --alert: #d2452a; --tint: #e8ecf4; --phone: #0b1222;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -99,24 +101,24 @@ section + section { border-top: 1px solid var(--line); }
 .phone {
   justify-self: center; width: 100%; max-width: 330px;
   background: var(--phone); border-radius: 44px; padding: 14px;
-  box-shadow: 0 30px 60px -30px rgba(10, 30, 28, 0.45);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.5);
 }
 .screen {
   border-radius: 32px; padding: 26px 14px 40px; display: grid; gap: 10px; align-content: start;
-  background: linear-gradient(160deg, #1f4a45 0%, #13302d 55%, #0d1f1d 100%);
+  background: linear-gradient(160deg, #1d2944 0%, #111a2e 55%, #0a1020 100%);
   color: #ffffff; min-height: 520px;
 }
 .clock { text-align: center; display: grid; gap: 2px; margin-bottom: 18px; }
 .clock b { font: 500 3.6rem/1 var(--display); letter-spacing: -0.02em; }
 .clock span { font-size: 0.85rem; opacity: 0.8; }
 .note { background: rgba(255, 255, 255, 0.14); border-radius: 18px; padding: 12px 14px; display: grid; gap: 3px; font-size: 0.86rem; line-height: 1.35; backdrop-filter: blur(6px); }
-.note.hot { background: rgba(255, 255, 255, 0.94); color: #13211f; animation: drop 0.7s 0.4s cubic-bezier(.2,.8,.2,1) both; }
+.note.hot { background: rgba(244, 241, 234, 0.96); color: #0b1222; animation: drop 0.7s 0.4s cubic-bezier(.2,.8,.2,1) both; }
 .note .app { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; opacity: 0.75; }
 .note .app i { width: 14px; height: 14px; border-radius: 4px; background: #ffffff; display: inline-block; opacity: 0.8; }
-.note.hot .app i { background: #0b7a6f; opacity: 1; }
+.note.hot .app i { background: #f2b33d; opacity: 1; }
 .note .app time { margin-left: auto; }
 .note strong { font-weight: 600; font-size: 0.92rem; }
-.note.hot .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #d2521c; margin-right: 6px; vertical-align: 1px; }
+.note.hot .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e8553a; margin-right: 6px; vertical-align: 1px; }
 @keyframes drop { from { opacity: 0; transform: translateY(-14px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .note.hot { animation: none; } }
 
